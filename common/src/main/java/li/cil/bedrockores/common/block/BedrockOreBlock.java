@@ -2,7 +2,6 @@ package li.cil.bedrockores.common.block;
 
 import com.mojang.serialization.MapCodec;
 import dev.architectury.event.EventResult;
-import dev.architectury.utils.value.IntValue;
 import li.cil.bedrockores.common.RegistryKeys;
 import li.cil.bedrockores.common.block.entity.BedrockOreBlockEntity;
 import li.cil.bedrockores.common.block.entity.BlockEntities;
@@ -63,7 +62,7 @@ public class BedrockOreBlock extends BaseEntityBlock {
 
     // --------------------------------------------------------------------- //
 
-    public static EventResult onBlockBreak(final Level level, final BlockPos pos, final BlockState state, final ServerPlayer player, @Nullable final IntValue xp) {
+    public static EventResult onBlockBreak(final Level level, final BlockPos pos, final BlockState state, final ServerPlayer player) {
         if (!state.is(Blocks.BEDROCK_ORE.get())) {
             return EventResult.pass();
         }

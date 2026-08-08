@@ -42,7 +42,7 @@ public final class InventoryUtilsImpl {
             return null;
         }
 
-        final var entity = entities.get(level.random.nextInt(entities.size()));
+        final var entity = entities.get(level.getRandom().nextInt(entities.size()));
         return entity.getCapability(Capabilities.Item.ENTITY_AUTOMATION, side);
     }
 

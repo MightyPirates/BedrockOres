@@ -14,8 +14,8 @@ public final class MessageUtils {
             return;
         }
 
-        final var chunkPos = new ChunkPos(position);
-        if (!level.hasChunk(chunkPos.x, chunkPos.z)) {
+        final var chunkPos = ChunkPos.containing(position);
+        if (!level.hasChunk(chunkPos.x(), chunkPos.z())) {
             return;
         }
 

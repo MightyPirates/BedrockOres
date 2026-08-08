@@ -8,7 +8,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.world.level.BlockAndLightGetter;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
@@ -90,7 +90,7 @@ public final class BedrockOreBlockNeoForge extends BedrockOreBlock {
     }
 
     @Override
-    public BlockState getAppearance(final BlockState state, final BlockAndTintGetter level, final BlockPos pos, final Direction side, @Nullable final BlockState queryState, @Nullable final BlockPos queryPos) {
+    public BlockState getAppearance(final BlockState state, final BlockAndLightGetter level, final BlockPos pos, final Direction side, @Nullable final BlockState queryState, @Nullable final BlockPos queryPos) {
         final var ore = getOreBlockState(level.getBlockEntity(pos));
         if (ore != null) {
             return ore.getAppearance(level, pos, side, queryState, queryPos);

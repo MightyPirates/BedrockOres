@@ -381,7 +381,7 @@ public final class BedrockOreMinerBlockEntity extends BlockEntityWithInfo implem
             }
         }
 
-        final var rng = level.random;
+        final var rng = level.getRandom();
         for (final var facing : Direction.Plane.HORIZONTAL) {
             final var direction = new Vec3(facing.getStepX(), facing.getStepY(), facing.getStepZ());
 

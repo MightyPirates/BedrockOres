@@ -1,12 +1,7 @@
 val enabledPlatforms: String by project
-val modId: String by project
 
 architectury {
     common(enabledPlatforms.split(","))
-}
-
-loom {
-    accessWidenerPath.set(file("src/main/resources/${modId}.accesswidener"))
 }
 
 repositories {
@@ -17,10 +12,10 @@ repositories {
 }
 
 dependencies {
-    modImplementation(libs.fabric.loader)
-    modApi(libs.architectury.api)
+    implementation(libs.fabric.loader)
+    api(libs.architectury.api)
 
     // Only for the `net.neoforged.neoforge.common.ModConfigSpec` classes, so the config spec can
     // live in common. NeoForge provides them natively, Fabric gets them from Forge Config API Port.
-    modCompileOnly(libs.fabric.forgeConfigPort)
+    compileOnly(libs.fabric.forgeConfigPort)
 }

@@ -1,21 +1,19 @@
 package li.cil.bedrockores.client.render;
 
-import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import li.cil.bedrockores.common.block.entity.BlockEntityWithInfo;
 import li.cil.bedrockores.common.config.Settings;
-import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 
 public final class InfoRenderer {
-    private static final MultiBufferSource.BufferSource BUFFER =
-            MultiBufferSource.immediate(new ByteBufferBuilder(1536));
+    private static final Vec3 LABEL_ATTACHMENT = new Vec3(0.5, 1, 0.5);
 
-    public static void render(final PoseStack stack, final Camera camera) {
+    public static void render(final PoseStack stack, final CameraRenderState camera, final SubmitNodeCollector collector) {
         final var mc = Minecraft.getInstance();
         final var player = mc.player;
         if (player == null) {
@@ -44,32 +42,12 @@ public final class InfoRenderer {
 
         stack.pushPose();
 
-        stack.translate(0.5, 1.5, 0.5);
-
         stack.translate(
-                blockPos.getX() - camera.position().x,
-                blockPos.getY() - camera.position().y,
-                blockPos.getZ() - camera.position().z);
+                blockPos.getX() - camera.pos.x,
+                blockPos.getY() - camera.pos.y,
+                blockPos.getZ() - camera.pos.z);
 
-        stack.mulPose(camera.rotation());
-
-        stack.scale(0.025f, -0.025f, 0.025f);
-
-        final var matrix = stack.last().pose();
-
-        final Font font = mc.font;
-
-        final float horizontalTextOffset = -font.width(text) * 0.5f;
-        final float backgroundOpacity = mc.options.getBackgroundOpacity(0.25F);
-        final int backgroundColor = (int) (backgroundOpacity * 255.0F) << 24;
-        final int packedLight = LightTexture.pack(15, 15);
-
-        font.drawInBatch(text, horizontalTextOffset, 0, 0xffffffff,
-                false, matrix, BUFFER, Font.DisplayMode.SEE_THROUGH, backgroundColor, packedLight);
-        font.drawInBatch(text, horizontalTextOffset, 0, 0xffffffff,
-                false, matrix, BUFFER, Font.DisplayMode.NORMAL, 0, packedLight);
-
-        BUFFER.endBatch();
+        collector.submitNameTag(stack, LABEL_ATTACHMENT, 0, text, true, LightCoordsUtil.FULL_BRIGHT, camera);
 
         stack.popPose();
     }

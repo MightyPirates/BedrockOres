@@ -1,7 +1,7 @@
 package li.cil.bedrockores.common.block.entity.fabric;
 
 import li.cil.bedrockores.common.block.entity.BedrockOreBlockEntity;
-import net.fabricmc.fabric.api.blockview.v2.RenderDataBlockEntity;
+import net.fabricmc.fabric.api.blockgetter.v2.RenderDataBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
 

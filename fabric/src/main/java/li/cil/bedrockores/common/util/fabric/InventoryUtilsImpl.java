@@ -1,6 +1,6 @@
 package li.cil.bedrockores.common.util.fabric;
 
-import net.fabricmc.fabric.api.transfer.v1.item.InventoryStorage;
+import net.fabricmc.fabric.api.transfer.v1.item.ContainerStorage;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
 import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
@@ -47,8 +47,8 @@ public final class InventoryUtilsImpl {
             return null;
         }
 
-        final var entity = entities.get(level.random.nextInt(entities.size()));
-        return InventoryStorage.of((Container) entity, side);
+        final var entity = entities.get(level.getRandom().nextInt(entities.size()));
+        return ContainerStorage.of((Container) entity, side);
     }
 
     private InventoryUtilsImpl() {
