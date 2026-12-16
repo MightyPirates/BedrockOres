@@ -12,6 +12,7 @@ pluginManagement {
             forRepository { maven("https://maven.fabricmc.net") }
             filter {
                 includeGroupByRegex("net\\.fabricmc.*")
+                includeGroup("fabric-loom")
             }
         }
         exclusiveContent {
@@ -27,10 +28,15 @@ pluginManagement {
 
 include("common")
 
-val enabledPlatforms: String by settings
+val enabledPlatforms = providers.gradleProperty("enabledPlatforms").get()
 for (enabledPlatform in enabledPlatforms.split(",")) {
     include(enabledPlatform)
 }
 
-val modId: String by settings
+for (module in listOf("common") + enabledPlatforms.split(",")) {
+    include("gametest-$module")
+    project(":gametest-$module").projectDir = file("gametest/$module")
+}
+
+val modId = providers.gradleProperty("modId").get()
 rootProject.name = modId

@@ -3,6 +3,26 @@ val fabricApiVersion: String = libs.versions.fabric.api.get()
 val architecturyVersion: String = libs.versions.architectury.get()
 val forgeConfigPortVersion: String = libs.versions.fabric.forgeConfigPort.get()
 
+val gameTestRuntime = configurations.create("gameTestRuntime")
+val gameTestResultsDir = layout.buildDirectory.dir("test-results/gameTest")
+val devOnlyMods = configurations.create("devOnlyMods")
+val devOnlyModNames = provider { devOnlyMods.resolvedConfiguration.resolvedArtifacts.map { it.moduleVersion.id.name } }
+
+loom {
+    runs {
+        named("client") { runDirectory.set(file("run/client")) }
+        named("server") { runDirectory.set(file("run/server")) }
+
+        create("gameTest") {
+            server()
+            runDirectory.set(file("run/gametest"))
+            systemProperties.put("fabric-api.gametest", "true")
+            systemProperties.put("fabric-api.gametest.report-file", gameTestResultsDir.get().file("fabric-game-tests.xml").asFile.absolutePath)
+            jvmArguments.add("-ea")
+        }
+    }
+}
+
 repositories {
     exclusiveContent {
         forRepository { maven("https://raw.githubusercontent.com/Fuzss/modresources/main/maven/") }
@@ -10,7 +30,11 @@ repositories {
     }
 }
 
+configurations.named("runtimeOnly") { extendsFrom(devOnlyMods) }
+
 dependencies {
+    gameTestRuntime(project(path = ":gametest-fabric")) { isTransitive = false }
+
     implementation(libs.fabric.loader)
     api(libs.fabric.api)
     api(libs.fabric.architectury)
@@ -19,6 +43,12 @@ dependencies {
     include(api(libs.fabric.energy.get().toString()) {
         exclude(group = "net.fabricmc.fabric-api")
     })
+
+    // Not used by mod, just for dev convenience.
+    devOnlyMods(libs.jei.fabric) {
+        exclude(group = "net.fabricmc")
+        exclude(group = "net.fabricmc.fabric-api")
+    }
 }
 
 tasks {
@@ -35,4 +65,25 @@ tasks {
             expand(properties)
         }
     }
+}
+
+val cleanGameTestResults = tasks.register<Delete>("cleanGameTestResults") {
+    description = "Deletes game test results and the scratch world from previous runs."
+    delete(gameTestResultsDir)
+    delete(layout.projectDirectory.dir("run/gametest/world"))
+}
+
+val fixGameTestReport = tasks.register("fixGameTestReport") {
+    val reportFile = gameTestResultsDir.map { it.file("fabric-game-tests.xml") }
+    outputs.upToDateWhen { false }
+    doLast {
+        normalizeGameTestReport(reportFile.get().asFile)
+    }
+}
+
+tasks.named<JavaExec>("runGameTest") {
+    dependsOn(cleanGameTestResults)
+    classpath += gameTestRuntime
+    classpath = classpath.filter { file -> devOnlyModNames.get().none { file.name.startsWith("${it}-") } }
+    finalizedBy(fixGameTestReport)
 }

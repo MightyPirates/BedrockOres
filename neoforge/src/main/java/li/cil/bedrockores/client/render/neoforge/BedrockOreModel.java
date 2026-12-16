@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: MIT */
+
 package li.cil.bedrockores.client.render.neoforge;
 
 import li.cil.bedrockores.common.block.entity.BedrockOreBlockEntity;
@@ -25,34 +27,36 @@ public final class BedrockOreModel implements DynamicBlockStateModel {
 
     @Override
     public void collectParts(final BlockAndTintGetter level, final BlockPos pos, final BlockState state, final RandomSource random, final List<BlockStateModelPart> parts) {
-        final var oreModel = getOreModel(level, pos);
-        if (oreModel == null) {
+        final var oreState = getOreBlockState(level, pos);
+        if (oreState == null) {
             return;
         }
 
-        oreModel.collectParts(level, pos, state, random, parts);
+        getModel(oreState).collectParts(level, pos, oreState, random, parts);
     }
 
     @Override
+    @SuppressWarnings("deprecation")
     public Material.Baked particleMaterial() {
         return particle;
     }
 
     @Override
+    @SuppressWarnings("deprecation")
     public int materialFlags() {
         return 0;
     }
 
     @Override
     public Material.Baked particleMaterial(final BlockAndTintGetter level, final BlockPos pos, final BlockState state) {
-        final var oreModel = getOreModel(level, pos);
-        return oreModel == null ? particle : oreModel.particleMaterial();
+        final var oreState = getOreBlockState(level, pos);
+        return oreState == null ? particle : getModel(oreState).particleMaterial(level, pos, oreState);
     }
 
     @Override
     public int materialFlags(final BlockAndTintGetter level, final BlockPos pos, final BlockState state) {
-        final var oreModel = getOreModel(level, pos);
-        return oreModel == null ? 0 : oreModel.materialFlags();
+        final var oreState = getOreBlockState(level, pos);
+        return oreState == null ? 0 : getModel(oreState).materialFlags(level, pos, oreState);
     }
 
     @Nullable
@@ -63,13 +67,8 @@ public final class BedrockOreModel implements DynamicBlockStateModel {
 
     // --------------------------------------------------------------------- //
 
-    @Nullable
-    private static BlockStateModel getOreModel(final BlockAndTintGetter level, final BlockPos pos) {
-        final var oreState = getOreBlockState(level, pos);
-        if (oreState == null) {
-            return null;
-        }
-        return Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(oreState);
+    private static BlockStateModel getModel(final BlockState state) {
+        return Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(state);
     }
 
     @Nullable
